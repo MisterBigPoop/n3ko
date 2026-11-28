@@ -14,17 +14,16 @@ permissions:
 jobs:
   unzip:
     runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
 
-      - name: Validate archive
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Extract ZIP
         run: |
           test -f source.zip
-          unzip -t source.zip
-
-      - name: Extract archive
-        run: |
           rm -rf extracted
           mkdir -p extracted
           unzip -o source.zip -d extracted
@@ -33,10 +32,11 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
           git add -A extracted
-          if git diff --cached --quiet; then
-            echo "No extracted-file changes."
-          else
+
+          if ! git diff --cached --quiet; then
             git commit -m "Extract source archive"
-            git push
+            git pull --rebase origin main
+            git push origin HEAD:main
           fi
